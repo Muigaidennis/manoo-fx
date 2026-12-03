@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deriv bots and trading tools</title>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0e1526">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Manoo">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="/icons/icon-192.png">
+<script>try{if((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone)localStorage.setItem('mtl_keep','1')}catch(e){}</script>
 <style>
 :root{--bg:#0a1020;--panel:#121b30;--line:#22304d;--ink:#f1f5f9;--mute:#9fb0c9;--teal:#14b8a6;--teal2:#0891b2;--orange:#f59e0b}
 *{box-sizing:border-box}
@@ -121,7 +129,7 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:18px 18px 36px
 <script>
 (function(){
   var APP_ID='33NyIprKo3XAhtN4o99wt',REDIRECT='https://manoo-fx.vercel.app/dashboard.html',SCOPE='trade account_manage';
-  var authed=false;try{authed=!!sessionStorage.getItem('mtl_a')}catch(e){}
+  var authed=false;try{authed=!!(sessionStorage.getItem('mtl_a')||localStorage.getItem('mtl_a'))}catch(e){}
   var msg=document.getElementById('msg'),q=new URLSearchParams(location.search);
   if(q.get('expired')){msg.textContent='Your session ended. Please log in again.';msg.style.display='block'}
   function b64(buf){return btoa(String.fromCharCode.apply(null,new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
@@ -129,7 +137,7 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:18px 18px 36px
     if(authed){location.href='/dashboard.html';return}
     try{
       var v=b64(crypto.getRandomValues(new Uint8Array(32))),ch=b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v))),state=crypto.randomUUID();
-      sessionStorage.setItem('mtl_v',v);sessionStorage.setItem('mtl_s',state);
+      localStorage.setItem('mtl_v',v);localStorage.setItem('mtl_s',state);
       var u=new URL('https://auth.deriv.com/oauth2/auth');
       u.search=new URLSearchParams({response_type:'code',client_id:APP_ID,redirect_uri:REDIRECT,scope:SCOPE,state:state,code_challenge:ch,code_challenge_method:'S256'}).toString();
       location.href=u.toString();
@@ -140,5 +148,6 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:18px 18px 36px
   top.onclick=login;main.onclick=login;
 })();
 </script>
+<script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script>
 </body>
 </html>
