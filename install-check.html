@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install check</title>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0e1526">
+<style>
+body{margin:0;background:#0e1526;color:#eef2ff;font:15px/1.5 "Trebuchet MS",Verdana,system-ui,sans-serif;padding:16px;max-width:680px;margin-inline:auto}
+h1{font-size:22px;margin:6px 0 4px}p{color:#a3b2d8;margin:4px 0 14px}
+.r{display:flex;gap:10px;padding:10px 4px;border-bottom:1px solid rgba(255,255,255,.1)}
+.r i{font-style:normal;font-weight:800;width:22px;flex:none}.r b{display:block}.r span{color:#a3b2d8;font-size:13.5px;word-break:break-word}
+.ok i{color:#4ade80}.no i{color:#f87171}.wn i{color:#fbbf24}.in i{color:#a3b2d8}
+.box{margin:16px 0;padding:14px;border-radius:14px;border:1px solid #2c3860;background:#141c33}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:12px 18px;background:#ff444f;color:#fff;margin-right:8px}
+button.g{background:#18223d;border:1px solid #2c3860}
+pre{white-space:pre-wrap;word-break:break-word;font-size:12px;color:#a3b2d8}
+</style>
+</head>
+<body>
+<h1>Install check</h1>
+<p>Open this page in <b>Chrome on your phone</b>, on your live address. It tests each requirement and shows what is wrong.</p>
+<div id="out"></div>
+<div class="box" id="verdict">Running checks…</div>
+<button id="inst" hidden>Install app now</button><button class="g" id="copy">Copy report</button><button class="g" id="again">Run again</button>
+<pre id="rep"></pre>
+<script>
+(function(){
+  var out=document.getElementById('out'),rep=[],dp=null,fired=false;
+  function row(k,t,d){rep.push((k==='ok'?'OK   ':k==='no'?'FAIL ':k==='wn'?'WARN ':'INFO ')+t+(d?' - '+d:''));
+    out.insertAdjacentHTML('beforeend','<div class="r '+k+'"><i>'+(k==='ok'?'✔':k==='no'?'✖':k==='wn'?'!':'•')+'</i><div><b>'+t+'</b><span>'+(d||'')+'</span></div></div>')}
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;fired=true;document.getElementById('inst').hidden=false});
+  document.getElementById('inst').onclick=function(){if(dp){dp.prompt()}};
+  function fetchInfo(u,opt){return fetch(u,Object.assign({cache:'no-store'},opt||{})).then(function(r){return r.text().then(function(t){return{r:r,t:t}})})}
+  async function run(){
+    out.innerHTML='';rep=[];document.getElementById('rep').textContent='';
+    var ua=navigator.userAgent,bad=0,warn=0;
+    row('in','Address',location.href);
+    row('in','Browser',ua.slice(0,140));
+    var https=location.protocol==='https:'||location.hostname==='localhost';
+    if(!https){row('no','Not on a secure web address','You opened a file or an http address ('+location.protocol+'). Installing only works on the live https address of your site.');bad++}else row('ok','Secure address (https)');
+    var inapp=/FBAN|FBAV|Instagram|TikTok|musical_ly|Line\/|Twitter|Snapchat|MiuiBrowser|UCBrowser|OPR\/|Opera Mini|; wv\)/i.test(ua);
+    if(inapp){row('no','This looks like an in-app or limited browser','Open the address in Chrome (menu, then Open in Chrome) and run this check again.');bad++}
+    else if(/Android/.test(ua)&&!/Chrome\//.test(ua)){row('wn','Android, but not Chrome','Chrome, Edge and Samsung Internet can install apps. Others often cannot.');warn++}
+    else row('ok','Browser looks fine for installing');
+    var sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
+    if(sa)row('in','You are already inside the installed app');
+    // manifest
+    var link=document.querySelector('link[rel="manifest"]'),mf=null;
+    if(!link){row('no','No manifest link in this page');bad++}
+    else{
+      try{
+        var m=await fetchInfo(link.href);
+        var ct=(m.r.headers.get('content-type')||'');
+        if(!m.r.ok){row('no','manifest.json is not reachable','Status '+m.r.status+'. Upload manifest.json to the root of your site (next to dashboard.html).');bad++}
+        else if(/text\/html/.test(ct)){row('no','manifest.json returns a web page, not JSON','The file is missing or blocked, so the site answers with a page instead. Upload manifest.json to the root.');bad++}
+        else{try{mf=JSON.parse(m.t);row('ok','manifest.json found and valid',link.href)}catch(e){row('no','manifest.json is not valid JSON',String(e.message));bad++}}
+      }catch(e){row('no','Could not fetch manifest.json',String(e.message));bad++}
+    }
+    if(mf){
+      row(mf.name||mf.short_name?'ok':'no','App name',mf.name||mf.short_name||'missing');
+      row(/standalone|fullscreen|minimal-ui/.test(mf.display||'')?'ok':'no','Display mode',String(mf.display));
+      var sw0=location.origin+(mf.start_url||'/');
+      try{var st=await fetchInfo(sw0);row(st.r.ok?'ok':'no','Start page opens',(mf.start_url||'/')+' - status '+st.r.status);if(!st.r.ok)bad++}catch(e){row('no','Start page not reachable',String(e.message));bad++}
+      var ic=mf.icons||[],has192=false,has512=false;
+      for(var i=0;i<ic.length;i++){
+        var u=new URL(ic[i].src,link.href).href,sz=ic[i].sizes||'';
+        try{var im=await fetchInfo(u);var t2=(im.r.headers.get('content-type')||'');
+          if(!im.r.ok){row('no','Icon missing: '+ic[i].src,'Status '+im.r.status+'. Upload the icons folder to the root.');bad++}
+          else if(!/image\//.test(t2)){row('no','Icon is not an image: '+ic[i].src,'Content type '+t2);bad++}
+          else{row('ok','Icon ok: '+ic[i].src,sz+' '+(ic[i].purpose||'any'));if(/192x192/.test(sz))has192=true;if(/512x512/.test(sz))has512=true}
+        }catch(e){row('no','Icon could not be fetched: '+ic[i].src,String(e.message));bad++}
+      }
+      if(!has192||!has512){row('no','Needs a 192x192 and a 512x512 icon');bad++}
+    }
+    // service worker
+    if('serviceWorker' in navigator){
+      try{
+        var s=await fetchInfo('/sw.js');
+        if(!s.r.ok||/text\/html/.test(s.r.headers.get('content-type')||'')){row('no','sw.js is not reachable','Status '+s.r.status+'. Upload sw.js to the root of your site.');bad++}
+        else{row('ok','sw.js found');row(/addEventListener\(\s*['"]fetch['"]/.test(s.t)?'ok':'no','sw.js handles requests (needed by Chrome)');
+          try{var reg=await navigator.serviceWorker.register('/sw.js');await navigator.serviceWorker.ready;row('ok','Service worker is running','scope '+reg.scope)}catch(e){row('no','Service worker failed to start',String(e.message));bad++}}
+      }catch(e){row('no','Could not check sw.js',String(e.message));bad++}
+    }else{row('no','This browser has no service worker support');bad++}
+    // the install event
+    await new Promise(function(r){setTimeout(r,3500)});
+    if(sa)row('in','Install event not expected while inside the app');
+    else if(fired)row('ok','Chrome says this site can be installed','Tap "Install app now" below, or use the Chrome menu.');
+    else{row(bad?'in':'wn','Chrome did not offer the install prompt',bad?'Fix the failed checks above first.':'All files look right. If the app is already installed, Chrome stops offering it. Otherwise use the Chrome menu (three dots) and choose Install app or Add to Home screen.');if(!bad)warn++}
+    var v=document.getElementById('verdict');
+    if(bad)v.innerHTML='<b>'+bad+' problem'+(bad>1?'s':'')+' found.</b> Fix the ✖ items above, upload the missing files, wait for Vercel to finish deploying, then run this check again.';
+    else if(fired)v.innerHTML='<b>Everything is in place.</b> Your files are fine and Chrome will install the app.<br><br>If installing then says <b>failed to deliver APK</b>, the problem is not your site. It is Google\'s service that builds the app on your phone. Try: update Chrome and Google Play services, free some storage, turn off VPN or data saver, switch between Wi-Fi and mobile data, clear Chrome\'s cache, or use Samsung Internet or Edge to install.';
+    else v.innerHTML='<b>No file problems found.</b> Use the Chrome menu to install. If it says <b>failed to deliver APK</b>, update Chrome and Google Play services, free some storage, turn off VPN or data saver, and try again, or install from Samsung Internet or Edge.';
+    document.getElementById('rep').textContent=rep.join('\n');
+  }
+  document.getElementById('again').onclick=run;
+  document.getElementById('copy').onclick=function(){var t=rep.join('\n');try{navigator.clipboard.writeText(t)}catch(e){}this.textContent='Copied'};
+  run();
+})();
+</script>
+</body>
+</html>
