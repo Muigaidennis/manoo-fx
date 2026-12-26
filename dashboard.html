@@ -470,6 +470,47 @@ body.trhide #trTab{display:none}
 body.lo button.fab{display:none}
 /* trades are shown in the arrow drawer only */
 .trx{display:none!important}
+/* ================= Chart ================= */
+.ch-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.ch-top select{min-width:190px}
+.ch-px{text-align:right}.ch-px b{display:block;font:800 26px "Courier New",monospace;letter-spacing:.5px}
+.ch-px span{font-weight:800;font-size:13px}.ch-px .pos{color:var(--up)}.ch-px .neg{color:var(--down)}
+.ch-chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.ch-chips button{background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:13.5px;font-weight:700}
+.ch-chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ch-sp{flex:1}
+.ch-wrap{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
+#ch_cv{width:100%;display:block;touch-action:pan-y;cursor:crosshair}
+#ch_read{position:absolute;left:10px;top:6px;font:12px "Courier New",monospace;color:var(--mute);pointer-events:none;max-width:calc(100% - 140px)}
+.ch-zoom{position:absolute;right:66px;top:6px;display:flex;gap:6px}
+.ch-zoom button{width:32px;height:32px;padding:0;border-radius:8px;background:var(--soft);color:var(--ink);border:1px solid var(--line);font-size:17px;font-weight:800;line-height:1}
+.ch-trade{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:stretch;margin-top:12px}
+.chb{font-size:18px;font-weight:800;border:0;color:#fff;border-radius:14px;padding:16px 10px}
+.chb.r{background:#16a34a}.chb.f{background:#dc2626}.chb:disabled{opacity:.45}
+.ch-in{display:flex;gap:8px}.ch-in .f{gap:4px}.ch-in input,.ch-in select{width:86px;padding:10px 8px;text-align:center}
+#ch_msg.w{color:var(--up);font-weight:800}#ch_msg.l{color:var(--down);font-weight:800}
+@media (max-width:520px){.ch-in{flex-direction:column}.ch-in input,.ch-in select{width:74px}}
+/* ================= TP hit / SL hit message ================= */
+#hit{position:fixed;inset:0;z-index:200;display:grid;place-items:center;pointer-events:none}
+#hit[hidden]{display:none}
+.hit-box{position:relative;pointer-events:auto;width:min(340px,86vw);padding:28px 22px 22px;border-radius:26px;text-align:center;color:#fff;overflow:hidden;background:linear-gradient(145deg,#16a34a,#15803d);box-shadow:0 0 0 6px rgba(34,197,94,.28),0 26px 70px rgba(22,163,74,.55);animation:hitin .5s cubic-bezier(.2,1.2,.3,1)}
+.hit-box.sl{background:linear-gradient(145deg,#ef4444,#b91c1c);box-shadow:0 0 0 6px rgba(239,68,68,.28),0 26px 70px rgba(220,38,38,.55)}
+.hit-ic{margin-bottom:6px;animation:hitpulse 1.2s ease-in-out infinite}
+.hit-t{font-size:34px;font-weight:900;letter-spacing:.5px}
+.hit-a{font:800 28px "Courier New",monospace;margin:6px 0 4px}
+.hit-n{font-size:13.5px;opacity:.92}
+#hitX{position:absolute;right:10px;top:10px;width:34px;height:34px;padding:0;border-radius:50%;background:rgba(255,255,255,.22);color:#fff;border:0;font-size:15px}
+.hit-box i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;opacity:0;animation:hitfall 2.6s ease-in infinite}
+.hit-box i:nth-of-type(1){left:6%;background:#fde047;animation-delay:.0s}.hit-box i:nth-of-type(2){left:16%;background:#fff;animation-delay:.4s}
+.hit-box i:nth-of-type(3){left:27%;background:#a78bfa;animation-delay:.9s}.hit-box i:nth-of-type(4){left:38%;background:#fde047;animation-delay:.2s}
+.hit-box i:nth-of-type(5){left:49%;background:#fff;animation-delay:1.2s}.hit-box i:nth-of-type(6){left:60%;background:#f472b6;animation-delay:.6s}
+.hit-box i:nth-of-type(7){left:70%;background:#fde047;animation-delay:1.5s}.hit-box i:nth-of-type(8){left:80%;background:#fff;animation-delay:.3s}
+.hit-box i:nth-of-type(9){left:89%;background:#a78bfa;animation-delay:1s}.hit-box i:nth-of-type(10){left:95%;background:#fde047;animation-delay:1.8s}
+.hit-box.sl i{display:none}
+@keyframes hitin{from{opacity:0;transform:scale(.6) translateY(30px)}to{opacity:1;transform:none}}
+@keyframes hitpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+@keyframes hitfall{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(300px) rotate(540deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.hit-box,.hit-ic,.hit-box i{animation:none}}
 </style>
 </head>
 <body data-tab="0">
@@ -482,7 +523,7 @@ body.lo button.fab{display:none}
 <div class="top"><div class="logo"><button id="inst" class="alt" type="button" hidden>Install app</button><a id="wa" class="wa" href="https://wa.me/254769968830" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp" title="Chat on WhatsApp"><svg viewBox="0 0 448 512" width="22" height="22" aria-hidden="true"><path fill="#fff" d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg></a><button id="theme" class="alt" type="button" aria-label="Switch between white and dark mode" title="Switch theme"><svg class="moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button></div>
 <div><div id="out" class="tr" style="margin:0"><button id="login" class="brand">Log in with Deriv</button><a id="signup" class="signup" href="https://t.deriv.link?t=ZMDRX7S994PX" target="_blank" rel="noopener noreferrer sponsored">Sign up</a></div>
 <div id="in" class="tr" style="margin:0;display:none"><div class="acc"><button id="accbtn" class="pill" aria-haspopup="listbox" aria-expanded="false" aria-label="Switch account"><span id="flag"></span><span id="hbal">–</span><i id="tag" class="tag"></i><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div id="accmenu" class="menu" role="listbox"></div></div><select id="accsel" hidden aria-hidden="true"></select><a class="dep" href="https://app.deriv.com/cashier/payment-agent" target="_blank" rel="noopener noreferrer" aria-label="Deposit on Deriv" title="Deposit on Deriv">+ Deposit</a><button id="logout" class="alt">Log out</button></div></div></div>
-<div class="tabs" role="tablist"><button id="t0" class="tab on"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg><span>Dashboard</span></button><button id="t2" class="tab"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4"/><circle cx="9.5" cy="13" r="1"/><circle cx="14.5" cy="13" r="1"/></svg><span>Free bots</span></button><button id="t3" class="tab"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>Bot builder</span></button><button id="t5" class="tab"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg><span>Bulk</span></button><button id="t6" class="tab"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span>Manual</span></button><button id="t10" class="tab"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Markets</span></button><button id="t7" class="tab"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-6M22 20H2"/></svg><span>Analysis</span></button><button id="t8" class="tab"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><span>Copy trading</span></button><button id="t9" class="tab"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.2"/></svg><span>Cashier</span></button></div>
+<div class="tabs" role="tablist"><button id="t0" class="tab on"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg><span>Dashboard</span></button><button id="t2" class="tab"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4"/><circle cx="9.5" cy="13" r="1"/><circle cx="14.5" cy="13" r="1"/></svg><span>Free bots</span></button><button id="t3" class="tab"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>Bot builder</span></button><button id="t5" class="tab"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg><span>Bulk</span></button><button id="t6" class="tab"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span>Manual</span></button><button id="t10" class="tab"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Markets</span></button><button id="t12" class="tab"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v4M7 17v4M17 3v2M17 15v6"/><rect x="5" y="7" width="4" height="10" rx="1"/><rect x="15" y="5" width="4" height="10" rx="1"/></svg><span>Chart</span></button><button id="t7" class="tab"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-6M22 20H2"/></svg><span>Analysis</span></button><button id="t8" class="tab"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><span>Copy trading</span></button><button id="t9" class="tab"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.2"/></svg><span>Cashier</span></button></div>
 <div id="pg0">
 <div class="card db-hero">
 <div id="db_out"><div class="db-lbl">Welcome</div><div class="db-big">Log in to start</div><button id="db_login" class="brand" type="button">Log in with Deriv</button></div>
@@ -651,6 +692,25 @@ body.lo button.fab{display:none}
 </div>
 <p class="note">Use the demo first. The loss limit locks the session.</p>
 </div>
+<div id="pg12" hidden>
+<div class="card chc" style="margin-bottom:12px">
+<div class="ch-top">
+<label class="f">Market<select id="ch_sym"></select></label>
+<div class="ch-px"><b id="ch_px">--</b><span id="ch_chg"></span></div>
+</div>
+<div class="ch-chips" id="ch_tf"><button type="button" data-g="60" class="on">1m</button><button type="button" data-g="120">2m</button><button type="button" data-g="300">5m</button><button type="button" data-g="900">15m</button><button type="button" data-g="3600">1h</button></div>
+<div class="ch-chips" id="ch_ind"><button type="button" data-i="ema" class="on">EMA</button><button type="button" data-i="bb">Bollinger</button><button type="button" data-i="rsi">RSI</button><span class="ch-sp"></span><button type="button" data-k="candle" class="on">Candles</button><button type="button" data-k="line">Line</button></div>
+<div class="ch-wrap"><canvas id="ch_cv" aria-label="Live price chart"></canvas><div id="ch_read"></div>
+<div class="ch-zoom"><button type="button" id="ch_zi" aria-label="Zoom in">+</button><button type="button" id="ch_zo" aria-label="Zoom out">−</button><button type="button" id="ch_now" aria-label="Jump to latest">»</button></div></div>
+<div class="ch-trade">
+<button id="ch_fall" class="chb f" type="button">▼ Fall</button>
+<div class="ch-in"><label class="f">Stake<input id="ch_stake" type="number" value="0.35" min="0.35" step="0.01"></label><label class="f">Ticks<select id="ch_dur"><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label></div>
+<button id="ch_rise" class="chb r" type="button">▲ Rise</button>
+</div>
+<div class="note" id="ch_msg"></div>
+<div class="note" id="ch_st">Loading…</div>
+</div>
+</div>
 <div id="pg7" hidden>
 <div class="card" style="margin-bottom:12px">
 <div class="tr" style="margin:0"><label class="f">Market<select id="an_sym" style="width:210px"></select></label>
@@ -718,6 +778,12 @@ body.lo button.fab{display:none}
 <div id="runbar" hidden><button id="rb_go" type="button">▶ Run</button><div id="rb_st"><span id="rb_txt">Bot is not running</span><span id="rb_sub"></span><div class="rbp"></div></div></div>
 <button id="scnBtn" class="fab" aria-label="Pro Scan. Drag to move, tap to open." title="Pro Scan (drag to move)"><i class="fab-sweep"></i><svg class="fab-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/></svg><small>SCAN</small></button>
 <button id="trTab" type="button" aria-expanded="false" aria-controls="trDrawer" aria-label="Show my trades"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg><span id="trN"></span></button>
+<div id="hit" role="status" aria-live="assertive" hidden><div class="hit-box" id="hitBox">
+<button id="hitX" type="button" aria-label="Close">✕</button>
+<svg class="hit-ic" id="hitIc" viewBox="0 0 24 24" width="46" height="46" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>
+<div class="hit-t" id="hitT">TP hit</div><div class="hit-a" id="hitA"></div><div class="hit-n" id="hitN"></div>
+<i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+</div></div>
 <div id="trDrawer" role="dialog" aria-label="My trades">
 <div class="tr-top"><span></span><button id="trClose" type="button" aria-label="Hide my trades"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button><button id="trReset" class="alt" type="button">Reset</button></div>
 <div class="tr-tabs" role="tablist"><button type="button" data-p="sum" class="on">Summary</button><button type="button" data-p="tx">Transactions</button><button type="button" data-p="jr">Journal</button></div>
@@ -991,14 +1057,147 @@ body.lo button.fab{display:none}
     $('kpnl').textContent=BS.k.p.toFixed(2);$('kwl').textContent=BS.k.W+'/'+BS.k.L;
     $('mpnl').textContent=BS.m.p.toFixed(2);$('mwl').textContent=BS.m.W+'/'+BS.m.L;$('mwst').textContent=(on&&bot.o==='m')?(bot.phase==='idle'?'Session open · ready':'Trade in progress…'):'Idle';$('mend').disabled=!(on&&bot.o==='m');
     if(typeof manBusyUi==='function')manBusyUi();
-    if(!os)sst('Idle');$('scnBtn').classList.toggle('run',os);rbUpdate()}
+    if(!os)sst('Idle');$('scnBtn').classList.toggle('run',os);rbUpdate();try{chBtnUi()}catch(e){}}
+  /* ================= Chart: live candles, EMA / Bollinger / RSI, Rise and Fall on the chart ================= */
+  var ch={sym:null,gran:60,candles:[],ws:null,n:70,off:0,ind:{ema:true,bb:false,rsi:false},type:'candle',marks:[],mx:-1,dec:2,px:null,tmr:null,dirty:false,ptr:{},drag:null,pinch:null,sw:6,start:0,padL:6,padR:60};
+  function chFill(){var k=$('ch_sym').value||symSel.value;$('ch_sym').innerHTML=symSel.innerHTML;var ok=[].some.call($('ch_sym').options,function(o){return o.value===k});$('ch_sym').value=ok?k:($('ch_sym').options[0]?$('ch_sym').options[0].value:'')}
+  function chStop(){clearInterval(ch.tmr);ch.tmr=null;try{if(ch.ws){ch.ws.onclose=null;ch.ws.close()}}catch(e){}ch.ws=null}
+  function chOpen(){chFill();if(!$('ch_sym').value){$('ch_st').textContent='Waiting for the market list…';setTimeout(function(){if(!$('pg12').hidden)chOpen()},1500);return}chStart();chBtnUi()}
+  function chStart(){
+    chStop();ch.sym=$('ch_sym').value;ch.candles=[];ch.off=0;ch.px=null;$('ch_st').textContent='Loading…';chDraw();
+    var w;try{w=new WebSocket(PUB)}catch(e){$('ch_st').textContent='Could not reach Deriv';return}ch.ws=w;
+    w.onopen=function(){w.send(JSON.stringify({ticks_history:ch.sym,style:'candles',granularity:ch.gran,count:400,end:'latest',subscribe:1}))};
+    w.onmessage=function(m){var d;try{d=JSON.parse(m.data)}catch(e){return}
+      if(d.error){$('ch_st').textContent='Deriv: '+(d.error.message||'error');return}
+      if(d.candles){ch.dec=d.pip_size||ch.dec;ch.candles=d.candles.map(function(c){return{t:+c.epoch,o:+c.open,h:+c.high,l:+c.low,c:+c.close}});chLast();$('ch_st').textContent='Live · '+CHG[ch.gran]+' candles';chDraw()}
+      else if(d.ohlc){var o=d.ohlc,t=+o.open_time,c={t:t,o:+o.open,h:+o.high,l:+o.low,c:+o.close},L=ch.candles[ch.candles.length-1];ch.dec=o.pip_size||ch.dec;
+        if(L&&L.t===t)ch.candles[ch.candles.length-1]=c;else if(!L||t>L.t){ch.candles.push(c);if(ch.candles.length>700){ch.candles.shift();ch.marks=ch.marks.slice(-60)}}
+        chLast();ch.dirty=true}};
+    w.onclose=function(){if(!$('pg12').hidden&&ch.ws===w){$('ch_st').textContent='Disconnected. Reconnecting…';setTimeout(function(){if(!$('pg12').hidden)chStart()},2000)}};
+    ch.tmr=setInterval(function(){if(ch.dirty){ch.dirty=false;chDraw()}},300)}
+  var CHG={60:'1m',120:'2m',300:'5m',900:'15m',3600:'1h'};
+  function chLast(){var cs=ch.candles,L=cs[cs.length-1];if(!L)return;ch.px=L.c;$('ch_px').textContent=L.c.toFixed(ch.dec);var f=cs[Math.max(0,cs.length-60)].o,ch0=L.c-f,e=$('ch_chg');e.textContent=(ch0>=0?'+':'')+ch0.toFixed(ch.dec);e.className=ch0>=0?'pos':'neg'}
+  function chEma(a,p){var k=2/(p+1),r=[],e=null,i;for(i=0;i<a.length;i++){e=e===null?a[i]:a[i]*k+e*(1-k);r.push(i<p-1?null:e)}return r}
+  function chBB(a,p,m){var up=[],lo=[],mid=[],i,j;for(i=0;i<a.length;i++){if(i<p-1){up.push(null);lo.push(null);mid.push(null);continue}var sm=0,sq=0;for(j=i-p+1;j<=i;j++)sm+=a[j];var av=sm/p;for(j=i-p+1;j<=i;j++)sq+=(a[j]-av)*(a[j]-av);var sd=Math.sqrt(sq/p);mid.push(av);up.push(av+m*sd);lo.push(av-m*sd)}return{up:up,lo:lo,mid:mid}}
+  function chRsi(a,p){var r=[],g=0,l=0,i;for(i=0;i<a.length;i++){if(i===0){r.push(null);continue}var d=a[i]-a[i-1],gg=d>0?d:0,ll=d<0?-d:0;if(i<=p){g+=gg;l+=ll;if(i===p){g/=p;l/=p;r.push(l===0?100:100-100/(1+g/l))}else r.push(null)}else{g=(g*(p-1)+gg)/p;l=(l*(p-1)+ll)/p;r.push(l===0?100:100-100/(1+g/l))}}return r}
+  function chCol(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+  function chDraw(){
+    var cv=$('ch_cv');if(!cv||$('pg12').hidden)return;
+    var wrap=cv.parentNode,W=Math.max(260,wrap.clientWidth),rsiOn=ch.ind.rsi,H=W>700?(rsiOn?560:430):(rsiOn?470:350),dpr=Math.min(2,window.devicePixelRatio||1);
+    if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.height=H+'px'}
+    var g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+    var ink=chCol('--ink')||'#111',mute=chCol('--mute')||'#888',line=chCol('--line')||'#ddd',up=chCol('--up')||'#16a34a',dn=chCol('--down')||'#dc2626',bg=chCol('--panel')||'#fff';
+    var cs=ch.candles,padL=ch.padL,padR=ch.padR,padT=10,axisB=24;
+    cv.dataset.candles=cs.length;cv.dataset.marks=ch.marks.filter(function(m){return m.sym===ch.sym}).length;cv.dataset.n=ch.n;cv.dataset.off=ch.off;
+    if(!cs.length){g.fillStyle=mute;g.font='14px sans-serif';g.textAlign='center';g.fillText('Loading…',W/2,H/2);return}
+    var mainH=rsiOn?Math.round((H-axisB-padT)*0.70):(H-axisB-padT),rsiTop=padT+mainH+12,rsiH=H-axisB-rsiTop;
+    var n=Math.max(15,Math.min(ch.n,cs.length)),maxOff=Math.max(0,cs.length-n);ch.off=Math.max(0,Math.min(ch.off,maxOff));
+    var end=cs.length-ch.off,start=Math.max(0,end-n),slots=n+(ch.off===0?3:0),sw=(W-padL-padR)/slots;ch.sw=sw;ch.start=start;
+    var xi=function(i){return padL+(i-start+0.5)*sw};
+    var closes=cs.map(function(c){return c.c}),ema20=ch.ind.ema?chEma(closes,20):null,ema50=ch.ind.ema?chEma(closes,50):null,bb=ch.ind.bb?chBB(closes,20,2):null,rsi=rsiOn?chRsi(closes,14):null;
+    var lo=1e18,hi=-1e18,i;for(i=start;i<end;i++){if(cs[i].l<lo)lo=cs[i].l;if(cs[i].h>hi)hi=cs[i].h;if(bb&&bb.up[i]!==null){if(bb.up[i]>hi)hi=bb.up[i];if(bb.lo[i]<lo)lo=bb.lo[i]}}
+    if(hi<=lo){hi=lo+1}var pad=(hi-lo)*0.08;lo-=pad;hi+=pad;
+    var yv=function(v){return padT+(hi-v)/(hi-lo)*mainH};
+    g.font='11px "Trebuchet MS",sans-serif';g.textBaseline='middle';
+    // grid + price axis
+    g.strokeStyle=line;g.fillStyle=mute;g.lineWidth=1;g.textAlign='left';
+    for(i=0;i<=5;i++){var v=hi-(hi-lo)*i/5,y=Math.round(yv(v))+.5;g.beginPath();g.moveTo(padL,y);g.lineTo(W-padR,y);g.stroke();g.fillText(v.toFixed(ch.dec),W-padR+6,y)}
+    // time axis
+    g.textAlign='center';var step=Math.max(1,Math.round(80/sw));
+    for(i=start;i<end;i++){if((cs[i].t/ch.gran)%step!==0&&i!==start)continue;if(i===start&&step>1&&(cs[i].t/ch.gran)%step!==0)continue;var x=xi(i),dt=new Date(cs[i].t*1000),lab=ch.gran>=3600?(dt.getHours()+':00'):(('0'+dt.getHours()).slice(-2)+':'+('0'+dt.getMinutes()).slice(-2));g.strokeStyle=line;g.beginPath();g.moveTo(Math.round(x)+.5,padT);g.lineTo(Math.round(x)+.5,padT+mainH);g.stroke();g.fillStyle=mute;g.fillText(lab,x,H-axisB/2+1)}
+    // bollinger band
+    if(bb){g.beginPath();var first=true;for(i=start;i<end;i++){if(bb.up[i]===null)continue;var xx=xi(i),yy=yv(bb.up[i]);if(first){g.moveTo(xx,yy);first=false}else g.lineTo(xx,yy)}for(i=end-1;i>=start;i--){if(bb.lo[i]===null)continue;g.lineTo(xi(i),yv(bb.lo[i]))}g.closePath();g.fillStyle='rgba(124,58,237,.10)';g.fill();
+      [['up'],['lo'],['mid']].forEach(function(k){g.beginPath();var f=true;for(var j=start;j<end;j++){var v2=bb[k[0]][j];if(v2===null)continue;var x2=xi(j),y2=yv(v2);if(f){g.moveTo(x2,y2);f=false}else g.lineTo(x2,y2)}g.strokeStyle=k[0]==='mid'?'rgba(124,58,237,.55)':'rgba(124,58,237,.85)';g.lineWidth=1;g.setLineDash(k[0]==='mid'?[4,3]:[]);g.stroke();g.setLineDash([])})}
+    // candles or line
+    if(ch.type==='line'){g.beginPath();for(i=start;i<end;i++){var lx=xi(i),ly=yv(cs[i].c);if(i===start)g.moveTo(lx,ly);else g.lineTo(lx,ly)}g.strokeStyle=ink;g.lineWidth=1.8;g.stroke()}
+    else{for(i=start;i<end;i++){var c=cs[i],x3=xi(i),col=c.c>=c.o?up:dn,bw=Math.max(1,sw*0.68);g.strokeStyle=col;g.fillStyle=col;g.lineWidth=1;g.beginPath();g.moveTo(Math.round(x3)+.5,yv(c.h));g.lineTo(Math.round(x3)+.5,yv(c.l));g.stroke();var yo=yv(c.o),yc=yv(c.c);g.fillRect(x3-bw/2,Math.min(yo,yc),bw,Math.max(1,Math.abs(yc-yo)))}}
+    // EMA lines
+    [[ema20,'#2563eb'],[ema50,'#f59e0b']].forEach(function(e){if(!e[0])return;g.beginPath();var f=true;for(var j=start;j<end;j++){if(e[0][j]===null)continue;var x4=xi(j),y4=yv(e[0][j]);if(f){g.moveTo(x4,y4);f=false}else g.lineTo(x4,y4)}g.strokeStyle=e[1];g.lineWidth=1.6;g.stroke()});
+    // trade marks: entry triangle, dashed line while open, exit circle with the result
+    var idxOf=function(t){return (t-cs[0].t)/ch.gran};
+    ch.marks.forEach(function(m){if(m.sym!==ch.sym||m.p0==null)return;var x0=padL+(idxOf(m.t0)-start+0.5)*sw,y0=yv(m.p0);if(x0<padL-10)return;
+      var col=m.dir==='up'?up:dn;
+      if(m.st==='open'){g.strokeStyle=col;g.lineWidth=1;g.setLineDash([5,4]);g.beginPath();g.moveTo(x0,y0);g.lineTo(W-padR,y0);g.stroke();g.setLineDash([])}
+      else if(m.p1!=null){var x1=padL+(idxOf(m.t1)-start+0.5)*sw,y1=yv(m.p1);g.strokeStyle=m.st==='won'?up:dn;g.lineWidth=1.4;g.setLineDash([3,3]);g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();g.setLineDash([]);
+        g.fillStyle=m.st==='won'?up:dn;g.beginPath();g.arc(x1,y1,5.5,0,6.283);g.fill();g.strokeStyle=bg;g.lineWidth=2;g.stroke();
+        g.fillStyle=m.st==='won'?up:dn;g.textAlign='left';g.font='bold 11px "Trebuchet MS",sans-serif';g.fillText((m.profit>0?'+':'')+m.profit.toFixed(2),Math.min(x1+9,W-padR-44),y1-11);g.font='11px "Trebuchet MS",sans-serif'}
+      g.fillStyle=col;g.beginPath();if(m.dir==='up'){g.moveTo(x0,y0-11);g.lineTo(x0-6,y0+1);g.lineTo(x0+6,y0+1)}else{g.moveTo(x0,y0+11);g.lineTo(x0-6,y0-1);g.lineTo(x0+6,y0-1)}g.closePath();g.fill();g.strokeStyle=bg;g.lineWidth=1.5;g.stroke()});
+    // last price
+    var L=cs[cs.length-1];if(L&&cs.length>0&&ch.off===0||(L&&end===cs.length)){var yl=yv(L.c);g.strokeStyle=L.c>=L.o?up:dn;g.setLineDash([2,3]);g.lineWidth=1;g.beginPath();g.moveTo(padL,yl);g.lineTo(W-padR,yl);g.stroke();g.setLineDash([]);
+      g.fillStyle=L.c>=L.o?up:dn;g.fillRect(W-padR,yl-9,padR-2,18);g.fillStyle='#fff';g.textAlign='left';g.fillText(L.c.toFixed(ch.dec),W-padR+4,yl)}
+    // RSI pane
+    if(rsiOn&&rsiH>30){var ry=function(v){return rsiTop+(100-v)/100*rsiH};g.strokeStyle=line;g.fillStyle=mute;g.textAlign='left';g.lineWidth=1;
+      [30,50,70].forEach(function(v){g.setLineDash(v===50?[]:[4,3]);g.beginPath();g.moveTo(padL,Math.round(ry(v))+.5);g.lineTo(W-padR,Math.round(ry(v))+.5);g.stroke();g.fillText(String(v),W-padR+6,ry(v))});g.setLineDash([]);
+      g.strokeRect(padL+.5,rsiTop+.5,W-padL-padR,rsiH);
+      g.beginPath();var f2=true;for(i=start;i<end;i++){if(rsi[i]===null)continue;var rx=xi(i),rv=ry(rsi[i]);if(f2){g.moveTo(rx,rv);f2=false}else g.lineTo(rx,rv)}g.strokeStyle='#7c3aed';g.lineWidth=1.6;g.stroke();
+      var lr=rsi[cs.length-1];g.fillStyle=ink;g.font='bold 11px "Trebuchet MS",sans-serif';g.fillText('RSI 14'+(lr!=null?'  '+lr.toFixed(1):''),padL+6,rsiTop+10);g.font='11px "Trebuchet MS",sans-serif'}
+    // crosshair
+    var rd=$('ch_read');
+    if(ch.mx>=padL&&ch.mx<=W-padR){var ci=Math.min(end-1,Math.max(start,start+Math.floor((ch.mx-padL)/sw)));var cc=cs[ci];if(cc){var cx=xi(ci);g.strokeStyle=mute;g.lineWidth=1;g.setLineDash([3,3]);g.beginPath();g.moveTo(Math.round(cx)+.5,padT);g.lineTo(Math.round(cx)+.5,H-axisB);g.stroke();g.setLineDash([]);
+      var dd=new Date(cc.t*1000);rd.textContent=dd.toLocaleDateString([], {day:'numeric',month:'short'})+' '+dd.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+'  O '+cc.o.toFixed(ch.dec)+'  H '+cc.h.toFixed(ch.dec)+'  L '+cc.l.toFixed(ch.dec)+'  C '+cc.c.toFixed(ch.dec)}}
+    else rd.textContent=ch.ind.ema?'EMA 20 · EMA 50':''}
+  /* marks follow the trades, wherever they were placed */
+  function chMarkOpen(id,req){req=req||{};var t=req.contract_type;if(!/^(CALL|PUT|CALLE|PUTE)$/.test(t||''))return;var sym=req.underlying_symbol||req.symbol;if(!sym||sym!==ch.sym||ch.px==null)return;
+    ch.marks.push({id:id,sym:sym,t0:Math.floor(Date.now()/1000),p0:ch.px,dir:/^CALL/.test(t)?'up':'down',st:'open',p1:null,t1:null,profit:0});if(ch.marks.length>80)ch.marks.shift();ch.dirty=true}
+  function chMarkClose(c){var m=null,i;for(i=0;i<ch.marks.length;i++)if(ch.marks[i].id===c.contract_id){m=ch.marks[i];break}if(!m)return;
+    var pr=+c.profit;m.profit=pr;m.st=pr>0?'won':'lost';
+    if(c.entry_tick!=null&&c.entry_tick_time)m.p0=+c.entry_tick,m.t0=+c.entry_tick_time;
+    if(c.exit_tick!=null&&c.exit_tick_time){m.p1=+c.exit_tick;m.t1=+c.exit_tick_time}else{m.p1=ch.px!=null?ch.px:m.p0;m.t1=Math.floor(Date.now()/1000)}
+    ch.dirty=true}
+  /* Rise and Fall straight from the chart (uses the manual session, so it ends when you leave the tab) */
+  function chBusy(){return !!(bot&&bot.o==='m'&&bot.phase!=='idle')}
+  function chBtnUi(){var off=!acc||chBusy()||(bot&&bot.o!=='m')||auto||busy;$('ch_rise').disabled=off;$('ch_fall').disabled=off}
+  function chMsg(t,c){var e=$('ch_msg');e.className='note '+(c||'');e.textContent=t}
+  function chOrder(side){
+    var base=+$('ch_stake').value;
+    if(!acc){chMsg('Log in with Deriv first','l');return}
+    if(!(base>=0.35)){chMsg('Minimum stake is 0.35','l');return}
+    if(bot&&bot.o!=='m'||(!bot&&(auto||busy))){chMsg('Another strategy is running. Stop it first.','l');return}
+    if(bot&&bot.phase!=='idle')return;
+    var d=Math.max(5,+$('ch_dur').value),o={t:side,a:base,d:d,s:ch.sym};
+    man.last=(side==='CALL'?'Rise':'Fall')+' · '+base.toFixed(2)+' · '+d+' ticks';man.fromChart=true;chMsg('Placing '+man.last+'…','');
+    man.q.push(o);
+    if(!bot)startBot(MAN,{base:base,tp:0,sl:+$('m_loss').value||3,maxst:1e9,cap:0});else if(bot.ready)botTry();
+    chBtnUi()}
+  $('ch_rise').onclick=function(){chOrder('CALL')};$('ch_fall').onclick=function(){chOrder('PUT')};
+  $('ch_sym').onchange=function(){chStart()};
+  [].forEach.call(document.querySelectorAll('#ch_tf button'),function(b){b.onclick=function(){ch.gran=+b.getAttribute('data-g');[].forEach.call(document.querySelectorAll('#ch_tf button'),function(x){x.classList.toggle('on',x===b)});chStart()}});
+  [].forEach.call(document.querySelectorAll('#ch_ind button'),function(b){b.onclick=function(){var i=b.getAttribute('data-i'),k=b.getAttribute('data-k');if(i){ch.ind[i]=!ch.ind[i];b.classList.toggle('on',ch.ind[i])}else{ch.type=k;[].forEach.call(document.querySelectorAll('#ch_ind button[data-k]'),function(x){x.classList.toggle('on',x===b)})}chDraw()}});
+  function chZoom(f){ch.n=Math.max(15,Math.min(200,Math.round(ch.n*f)));chDraw()}
+  $('ch_zi').onclick=function(){chZoom(0.8)};$('ch_zo').onclick=function(){chZoom(1.25)};$('ch_now').onclick=function(){ch.off=0;chDraw()};
+  (function(){
+    var cv=$('ch_cv');
+    function pos(e){var r=cv.getBoundingClientRect();return e.clientX-r.left}
+    cv.addEventListener('wheel',function(e){e.preventDefault();chZoom(e.deltaY>0?1.12:0.89)},{passive:false});
+    cv.addEventListener('pointerdown',function(e){ch.ptr[e.pointerId]=e.clientX;try{cv.setPointerCapture(e.pointerId)}catch(x){}var ids=Object.keys(ch.ptr);if(ids.length===1)ch.drag={x:e.clientX,off:ch.off};else if(ids.length===2){var a=ch.ptr[ids[0]],b=ch.ptr[ids[1]];ch.pinch={d:Math.abs(a-b)||1,n:ch.n};ch.drag=null}});
+    cv.addEventListener('pointermove',function(e){ch.mx=pos(e);
+      if(e.pointerId in ch.ptr)ch.ptr[e.pointerId]=e.clientX;
+      var ids=Object.keys(ch.ptr);
+      if(ch.pinch&&ids.length>=2){var d=Math.abs(ch.ptr[ids[0]]-ch.ptr[ids[1]])||1;ch.n=Math.max(15,Math.min(200,Math.round(ch.pinch.n*ch.pinch.d/d)))}
+      else if(ch.drag&&ids.length===1){ch.off=Math.round(ch.drag.off+(e.clientX-ch.drag.x)/ch.sw)}
+      chDraw()});
+    function up(e){delete ch.ptr[e.pointerId];ch.drag=null;ch.pinch=null;var ids=Object.keys(ch.ptr);if(ids.length===1)ch.drag={x:ch.ptr[ids[0]],off:ch.off}}
+    cv.addEventListener('pointerup',function(e){up(e);if(e.pointerType!=='mouse'){ch.mx=-1;chDraw()}});cv.addEventListener('pointercancel',up);
+    cv.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse'){ch.mx=-1;chDraw()}});
+    window.addEventListener('resize',function(){if(!$('pg12').hidden)chDraw()});
+  })();
+  /* ---------- TP hit / SL hit message ---------- */
+  var hitTm=null;
+  function hitShow(kind,amount,name,manual){
+    var tp=kind==='tp';$('hitBox').className='hit-box'+(tp?'':' sl');
+    $('hitT').textContent=tp?'TP hit':(manual?'Loss limit hit':'SL hit');
+    $('hitA').textContent=(amount>0?'+':'')+amount.toFixed(2)+' USD';$('hitN').textContent=name||'';
+    $('hitIc').innerHTML=tp?'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>':'<circle cx="12" cy="12" r="9"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/>';
+    $('hit').hidden=false;try{if(navigator.vibrate)navigator.vibrate(tp?[120,60,120]:[200])}catch(e){}
+    clearTimeout(hitTm);hitTm=setTimeout(function(){$('hit').hidden=true},7000)}
+  $('hitX').onclick=function(){$('hit').hidden=true;clearTimeout(hitTm)};
   /* ---------- My trades drawer: Summary, Transactions, Journal ---------- */
   var TR=[],TRI={},JR=[],trTabNow='sum',trOpened=false;
   var TRN={DIGITOVER:'Over',DIGITUNDER:'Under',DIGITEVEN:'Even',DIGITODD:'Odd',DIGITMATCH:'Matches',DIGITDIFF:'Differs',CALL:'Rise',PUT:'Fall',CALLE:'Rise',PUTE:'Fall',TICKHIGH:'High Tick',TICKLOW:'Low Tick',ONETOUCH:'Touch',NOTOUCH:'No Touch'};
   function trName(t,b){var n=TRN[t]||String(t||'').replace('DIGIT','');return n+(b!==''&&b!=null&&/^(DIGITOVER|DIGITUNDER|DIGITMATCH|DIGITDIFF)$/.test(t||'')?' '+b:'')}
-  function trOpen(id,req,stake,payout,o){req=req||{};var r={id:id,t:Date.now(),sym:req.underlying_symbol||req.symbol||'',ct:req.contract_type||'',bar:req.barrier!=null?req.barrier:'',name:req.name||'',stake:+stake||+req.amount||0,payout:+payout||0,profit:null,st:'open',o:o||''};TR.unshift(r);TRI[id]=r;if(TR.length>300){var x=TR.pop();delete TRI[x.id]}trUi()}
+  function trOpen(id,req,stake,payout,o){req=req||{};var r={id:id,t:Date.now(),sym:req.underlying_symbol||req.symbol||'',ct:req.contract_type||'',bar:req.barrier!=null?req.barrier:'',name:req.name||'',stake:+stake||+req.amount||0,payout:+payout||0,profit:null,st:'open',o:o||''};TR.unshift(r);TRI[id]=r;if(TR.length>300){var x=TR.pop();delete TRI[x.id]}trUi();try{chMarkOpen(id,req)}catch(e){}}
   function trClose(c){var r=TRI[c.contract_id];if(!r){r={id:c.contract_id,t:Date.now(),sym:c.underlying||'',ct:c.contract_type||'',bar:c.barrier!=null?c.barrier:'',name:'',stake:+c.buy_price||0,payout:0,o:''};TR.unshift(r);TRI[r.id]=r}
-    r.profit=+c.profit;if(!r.stake&&c.buy_price)r.stake=+c.buy_price;r.payout=c.sell_price!=null?+c.sell_price:Math.max(0,r.stake+r.profit);r.st=r.profit>0?'won':'lost';trUi()}
+    r.profit=+c.profit;if(!r.stake&&c.buy_price)r.stake=+c.buy_price;r.payout=c.sell_price!=null?+c.sell_price:Math.max(0,r.stake+r.profit);r.st=r.profit>0?'won':'lost';trUi();try{chMarkClose(c)}catch(e){}}
   function trUi(){var n=TR.length;$('trN').textContent=n?(n>99?'99+':n):'';if($('trDrawer').classList.contains('open'))trRender()}
   function trEsc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
   function trRender(){
@@ -1026,7 +1225,7 @@ body.lo button.fab{display:none}
   [].forEach.call(document.querySelectorAll('.tr-tabs button'),function(x){x.onclick=function(){trTabNow=x.getAttribute('data-p');trRender()}});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('trDrawer').classList.contains('open')&&$('psModal').hidden)trToggle(false)});
   function trSync(){
-    var n=+document.body.getAttribute('data-tab'),li=!!(access&&acc),vis=li&&[2,3,5,6,8].indexOf(n)>-1;
+    var n=+document.body.getAttribute('data-tab'),li=!!(access&&acc),vis=li&&[2,3,5,6,8,12].indexOf(n)>-1;
     document.body.classList.toggle('trhide',!vis);document.body.classList.toggle('lo',!li);
     if(!vis&&$('trDrawer').classList.contains('open'))trToggle(false)}
   trSync();setInterval(trSync,500);
@@ -1086,7 +1285,7 @@ body.lo button.fab{display:none}
     if(b.def.manual){manResult(p);if(b.leave){botStop('Manual session ended');return}}
     if(b.def.done&&b.def.done(b.st,b.cfg)){botStop((b.def.why?b.def.why(b.st,b.cfg):'Finished all '+b.cfg.rounds+' rounds')+' ('+BS[b.o].p.toFixed(2)+')');return}
     var tp=b.cfg.tp,sl=b.cfg.sl;
-    if((tp&&S.p>=tp)||(sl&&S.p<=-sl)){botStop('Stopped: '+(S.p>0?'take profit':'loss cap')+' reached ('+S.p.toFixed(2)+')');return}
+    if((tp&&S.p>=tp)||(sl&&S.p<=-sl)){var hw=(tp&&S.p>=tp);botStop('Stopped: '+(hw?'take profit':'loss cap')+' reached ('+S.p.toFixed(2)+')');hitShow(hw?'tp':'sl',S.p,b.def.name,b.def.manual);return}
     setTimeout(function(){if(bot===b)botTry()},400);
   }
 
@@ -1365,6 +1564,7 @@ body.lo button.fab{display:none}
     manBusyUi();
   }
   function manResult(p){
+    var cm=$('ch_msg');if(cm&&man.fromChart){cm.className='note '+(p>0?'w':'l');cm.textContent=(p>0?'WIN +':'LOSS ')+p.toFixed(2)+' · '+man.last;man.fromChart=false}
     var r=$('mres');r.className='mres '+(p>0?'w':'l');r.textContent=(p>0?'WIN +':'LOSS ')+p.toFixed(2)+'  ·  '+man.last;
     manPayouts();
   }
@@ -1625,11 +1825,12 @@ body.lo button.fab{display:none}
     $('bfields').innerHTML=(selBot.f||[]).map(function(f){return '<label class="f">'+f.l+(f.o?'<select id="f_'+f.k+'">'+f.o.map(function(o){return '<option'+(o==f.v?' selected':'')+'>'+o+'</option>'}).join('')+'</select>':'<input id="f_'+f.k+'" type="number" step="any" value="'+f.v+'">')+'</label>'}).join('')||'<span class="note">This bot has no extra conditions.</span>';
   }
   function showTab(n){
-    if(n!==6&&bot&&bot.o==='m'){if(bot.phase==='idle')botStop('Manual session ended');else bot.leave=true}
-    [0,2,3,5,6,7,8,9,10].forEach(function(i){$('pg'+i).hidden=(i!==n);$('t'+i).classList.toggle('on',i===n)});
+    if(n!==6&&n!==12&&bot&&bot.o==='m'){if(bot.phase==='idle')botStop('Manual session ended');else bot.leave=true}
+    [0,2,3,5,6,7,8,9,10,12].forEach(function(i){$('pg'+i).hidden=(i!==n);$('t'+i).classList.toggle('on',i===n)});
     document.body.setAttribute('data-tab',n);window.scrollTo(0,0);try{$('t'+n).scrollIntoView({inline:'center',block:'nearest'})}catch(e){}
     if(n===6){manRender();manPayouts()}
     if(n===7)anOpen();else anStop();
+    if(n===12)chOpen();else chStop();
     if(n===8){cpAccts();cpUi()}
     if(n!==10)bdStop();if(n===10)bdStart();
     if(n===0)dbUpdate();
@@ -1637,7 +1838,7 @@ body.lo button.fab{display:none}
     rbUpdate();
 
   }
-  $('t0').onclick=function(){showTab(0)};$('t2').onclick=function(){showTab(2)};$('t3').onclick=function(){showTab(3)};$('t5').onclick=function(){showTab(5)};$('t6').onclick=function(){showTab(6)};$('t7').onclick=function(){showTab(7)};$('t8').onclick=function(){showTab(8)};$('t9').onclick=function(){showTab(9)};$('t10').onclick=function(){showTab(10)};
+  $('t0').onclick=function(){showTab(0)};$('t12').onclick=function(){showTab(12)};$('t2').onclick=function(){showTab(2)};$('t3').onclick=function(){showTab(3)};$('t5').onclick=function(){showTab(5)};$('t6').onclick=function(){showTab(6)};$('t7').onclick=function(){showTab(7)};$('t8').onclick=function(){showTab(8)};$('t9').onclick=function(){showTab(9)};$('t10').onclick=function(){showTab(10)};
   $('bgrid').onclick=function(e){var el=e.target.closest('.bc');if(!el)return;loadBot(el.getAttribute('data-i'));showTab(3)};
   $('bsel').onchange=function(){loadBot(this.value)};
   $('bgo').onclick=function(){if(!selBot){logTo('blog','Choose a bot first','l');return}
@@ -1695,8 +1896,8 @@ body.lo button.fab{display:none}
     ws.onerror=function(){try{ws.close()}catch(e){}};
   }
   /* ---------- Dashboard (home) ---------- */
-  var DBT={2:'#a78bfa',3:'#38bdf8',5:'#fbbf24',6:'#22d3ee',10:'#818cf8',7:'#a3e635',8:'#f472b6',9:'#34d399'};
-  $('db_tiles').innerHTML=[2,3,5,6,10,7,8,9].map(function(n){var t=$('t'+n);return '<button class="db-t" type="button" data-t="'+n+'" style="--c:'+DBT[n]+'">'+t.querySelector('svg').outerHTML+'<span>'+t.querySelector('span').textContent+'</span></button>'}).join('');
+  var DBT={12:'#f59e0b',2:'#a78bfa',3:'#38bdf8',5:'#fbbf24',6:'#22d3ee',10:'#818cf8',7:'#a3e635',8:'#f472b6',9:'#34d399'};
+  $('db_tiles').innerHTML=[2,3,5,6,12,10,7,8,9].map(function(n){var t=$('t'+n);return '<button class="db-t" type="button" data-t="'+n+'" style="--c:'+DBT[n]+'">'+t.querySelector('svg').outerHTML+'<span>'+t.querySelector('span').textContent+'</span></button>'}).join('');
   $('db_tiles').onclick=function(e){var b=e.target.closest('.db-t');if(b)showTab(+b.getAttribute('data-t'))};
   $('db_login').onclick=function(){$('login').click()};
   function dbUpdate(){
